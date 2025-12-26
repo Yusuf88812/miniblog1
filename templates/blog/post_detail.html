@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="post-article">
+    <div class="article-metadata">
+        <a class="mr-2" href="#"><i class="fas fa-user-circle"></i> {{ object.author }}</a>
+        <small class="text-muted"><i class="far fa-clock"></i> {{ object.date_posted|date:"F d, Y" }}</small>
+        {% if object.category %}
+        <small>| <i class="fas fa-tag"></i> {{ object.category.name }}</small>
+        {% endif %}
+        <small>| <i class="far fa-eye"></i> {{ object.view_count }}</small>
+
+        {% if object.author == user %}
+        <div>
+            <a class="btn btn-secondary btn-sm mt-1 mb-1" href="{% url 'post-update' object.id %}">Update</a>
+            <a class="btn btn-danger btn-sm mt-1 mb-1" href="{% url 'post-delete' object.id %}">Delete</a>
+        </div>
+        {% endif %}
+    </div>
+    <h2 class="article-title">{{ object.title }}</h2>
+    {% if object.image %}
+    <img src="{{ object.image.url }}" class="article-img">
+    {% endif %}
+    <p class="article-content">{{ object.content }}</p>
+
+    <hr>
+    <div>
+        <p>{{ object.total_likes }} Likes</p>
+        {% if user.is_authenticated %}
+        <form action="{% url 'like-post' object.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" name="post_id" value="{{ object.id }}" class="btn btn-primary btn-sm">
+                {% if user in object.likes.all %}Unlike{% else %}Like{% endif %}
+            </button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}">Login to like</a>
+        {% endif %}
+    </div>
+</article>
+
+<div class="comments-section">
+    <h3>Comments</h3>
+    {% for comment in object.comments.all %}
+    <div class="comment">
+        <div class="comment-author">{{ comment.author.username }} <span class="comment-date">{{
+                comment.date_posted|date:"M d, Y H:i" }}</span></div>
+        <p>{{ comment.content }}</p>
+    </div>
+    {% empty %}
+    <p>No comments yet.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <h4 class="mt-4">Add a Comment</h4>
+    <form action="{% url 'add-comment' object.id %}" method="POST">
+        {% csrf_token %}
+        {{ comment_form.as_p }}
+        <button type="submit" class="btn btn-primary">Post Comment</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'login' %}">Login</a> to add a comment.</p>
+    {% endif %}
+</div>
+{% endblock %}

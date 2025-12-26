@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-container" style="max-width: 450px; margin: 2rem auto;">
+    <div class="content-section">
+        <form method="POST">
+            {% csrf_token %}
+            <fieldset class="form-group">
+                <legend class="border-bottom mb-4" style="text-align: center; font-weight: 700; color: var(--primary);">
+                    Join MiniBlog</legend>
+                {{ form.as_p }}
+            </fieldset>
+            <div class="form-group">
+                <button class="btn btn-primary" style="width: 100%;" type="submit">Sign Up</button>
+            </div>
+        </form>
+        <div class="border-top pt-3" style="text-align: center;">
+            <small class="text-muted">
+                Already Have An Account? <a class="ml-2" href="{% url 'login' %}">Sign In</a>
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}
